@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>¡Feliz cumpleaños, Bri!</title>
+  <meta name="description" content="Página de cumpleaños con fondo de fresas y confeti, mensaje y botón de galería." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700;900&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg: #fdeee8;          /* crema rosado del mock */
+      --ink: #6e2b27;         /* marrón-rojizo para el texto */
+      --btn: #9f2d2a;         /* rojo botón */
+      --btn-ink: #ffffff;
+      --maxw: 780px;
+      --pattern-size: 360px;  /* ajusta para más/menos densidad */
+    }
+
+    html, body{ height: 100%; }
+    body{
+      margin:0; color:var(--ink);
+      font-family:'Outfit', system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+      background: var(--bg) url('images/pattern-strawberries-confetti.png') repeat left top / var(--pattern-size) auto;
+      display:flex; align-items:center; justify-content:center;
+    }
+
+    .hero{ text-align:center; padding: 56px 20px 72px; max-width: var(--maxw); z-index: 1; }
+    h1{
+      font-family:'Merriweather', serif; font-weight: 900;
+      font-size: clamp(40px, 6vw, 72px); line-height: 1.1; margin: 0 0 18px;
+      color: #9f2d2a;
+      -webkit-text-stroke: 1px var(--bg);
+    }
+    .lead{ font-family:'Merriweather', serif; font-weight:400; font-size: clamp(18px, 2.4vw, 24px); line-height:1.6; margin: 0 auto 28px; max-width: 52ch; background-color: var(--bg);}
+
+    .btn{
+      display:inline-flex; align-items:center; gap:10px; border:none; cursor:pointer;
+      padding: 14px 22px; border-radius: 12px; background: var(--btn); color: var(--btn-ink); font-weight:700; font-size: 20px;
+      box-shadow: 0 8px 18px rgba(0,0,0,.15); transition: transform .12s ease, filter .2s ease;
+    }
+    .btn:hover{ transform: translateY(-2px); filter: brightness(1.05); }
+    .btn svg{ width:22px; height:22px; }
+
+    footer{ text-align:center; margin-top: 300px; font-style: italic; font-size: 18px; }
+    
+    .footer-highlight{
+      background-color: var(--bg);  /* tu color azul */
+      padding: 0 6px;             /* un poco de espacio alrededor del texto */
+      border-radius: 6px;         /* opcional: esquinas redondeadas */
+      display: inline-block;      /* se ajusta solo al tamaño del texto */
+    }
+
+
+    /* Modal (para la galería si se usa) */
+    .lightbox{ position: fixed; inset: 0; background: rgba(0,0,0,.8); display:none; align-items:center; justify-content:center; z-index: 1000; }
+    .lightbox.open{ display:flex; }
+    .lb-frame{ max-width: min(96vw, 1100px); max-height: 86vh; position: relative; }
+    .lb-img{ width: 100%; height: auto; max-height: 86vh; border-radius: 16px; box-shadow: 0 20px 40px rgba(0,0,0,.5); }
+    .lb-close, .lb-prev, .lb-next{
+      position:absolute; top:50%; transform: translateY(-50%);
+      background: rgba(255,255,255,.92); color:#222; border:none; border-radius: 999px; width:44px; height:44px; cursor:pointer; display:grid; place-items:center; font-size:22px; box-shadow: 0 8px 18px rgba(0,0,0,.25);
+    }
+    .lb-close{ top: -18px; right: -18px; transform:none; }
+    .lb-prev{ left: -56px; }
+    .lb-next{ right: -56px; }
+    @media (max-width: 780px){ .lb-prev{left: 6px;} .lb-next{ right: 6px; } }
+
+    /* Capa de fondo fija detrás del contenido */
+  #bg-random{
+    position: fixed;
+    inset: 0;
+    z-index: 0;              /* detrás del contenido */
+  pointer-events: none;    /* que no estorbe clics */
+  }
+
+  /* Cada fresa del fondo */
+  .bg-strawberry{
+    position: absolute;
+    opacity: 0.95;           /* puedes bajar/ subir */
+    filter: drop-shadow(0 6px 10px rgba(0,0,0,.08));
+    will-change: transform;
+  }
+
+.lb-count{
+  position:absolute; left:50%; transform:translateX(-50%);
+  bottom: 112px; color:#fff; background:rgba(0,0,0,.35);
+  padding:4px 10px; border-radius:999px; font-weight:600; font-size:14px;
+}
+.lb-thumbs{
+  position:absolute; left:50%; transform:translateX(-50%);
+  bottom: 18px; width: min(92vw, 960px);
+  display:flex; gap:8px; overflow-x:auto; padding:8px;
+  background: rgba(0,0,0,.25); border-radius:12px;
+  -webkit-overflow-scrolling: touch;
+}
+.lb-thumb{
+  flex: 0 0 auto; width: 80px; height: 80px; border-radius:10px; overflow:hidden;
+  opacity:.7; cursor:pointer; border:2px solid transparent;
+}
+.lb-thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+.lb-thumb.active{ opacity:1; border-color:#fff; box-shadow:0 0 0 2px rgba(255,255,255,.6) inset; }
+
+@media (max-width: 640px){
+  .lb-thumb{ width:64px; height:64px; }
+  .lb-count{ bottom: 96px; }
+}
+
+  </style>
+</head>
+<body>
+  <!-- Capa de fondo con fresas aleatorias -->
+  <div id="bg-random" aria-hidden="true"></div>
+
+  <main class="hero">
+    <h1>Feliz cumpleaños, Bri!</h1>
+    <p class="lead">Hoy celebramos tu luz, tu amor y todas las cosas que te hacen especial. Espero que este día te traiga toda la alegría y felicidad que mereces y que el año que viene sea el mejor hasta ahora.</p>
+
+    <button class="btn" id="openGallery" aria-haspopup="dialog" aria-controls="lightbox" aria-label="Ver galería">
+      <!-- Icono fresa -->
+      <span>Ver galería</span>
+    </button>
+
+    <footer>
+      <span class="footer-highlight">Hecho con amor y con fresas, Rubén 💕</span>
+    </footer>
+  </main>
+
+  <!-- Modal / Lightbox opcional -->
+  <!--<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Galería">
+    <div class="lb-frame">
+      <img class="lb-img" id="lbImg" src="" alt="Imagen de la galería"/>
+      <button class="lb-close" id="lbClose" aria-label="Cerrar">✕</button>
+      <button class="lb-prev" id="lbPrev" aria-label="Anterior">‹</button>
+      <button class="lb-next" id="lbNext" aria-label="Siguiente">›</button>
+    </div>
+  </div> -->
+  <!-- Lightbox con mini-galería -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Galería">
+  <div class="lb-frame">
+    <img class="lb-img" id="lbImg" src="" alt="Imagen de la galería"/>
+    <button class="lb-close" id="lbClose" aria-label="Cerrar">✕</button>
+    <button class="lb-prev" id="lbPrev" aria-label="Anterior">‹</button>
+    <button class="lb-next" id="lbNext" aria-label="Siguiente">›</button>
+
+    <!-- contador -->
+    <div class="lb-count" id="lbCount">1 / 1</div>
+
+    <!-- tira de miniaturas -->
+    <div class="lb-thumbs" id="lbThumbs" aria-label="Miniaturas"></div>
+  </div>
+</div>
+
+
+  <script>
+/* =========================
+   1) GALERÍA CON MINIATURAS
+   ========================= */
+(function(){
+  const images = [
+    'img/1.jpeg','img/2.jpeg','img/3.jpeg','img/4.jpeg','img/5.jpeg',
+    'img/6.jpeg','img/7.jpeg','img/8.jpeg','img/9.jpeg','img/10.jpeg',
+    'img/11.jpeg','img/12.jpeg','img/13.jpeg','img/14.jpeg','img/15.jpeg',
+    'img/16.jpeg','img/17.jpeg','img/18.jpeg','img/19.jpeg','img/20.jpeg',
+    'img/21.jpeg'
+  ];
+
+  const openBtn = document.getElementById('openGallery');
+  const lb = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lbImg');
+  const lbPrev = document.getElementById('lbPrev');
+  const lbNext = document.getElementById('lbNext');
+  const lbClose = document.getElementById('lbClose');
+  const lbThumbs = document.getElementById('lbThumbs');
+  const lbCount = document.getElementById('lbCount');
+
+  // Construir tira de miniaturas
+  const strip = images.map((src, i) => {
+    const el = document.createElement('div');
+    el.className = 'lb-thumb';
+    el.innerHTML = `<img src="${src}" alt="miniatura ${i+1}">`;
+    el.addEventListener('click', () => show(i));
+    lbThumbs.appendChild(el);
+    return el;
+  });
+
+  let i = 0;
+  function show(n){
+    i = (n + images.length) % images.length;
+    lbImg.src = images[i];
+    lbCount.textContent = (i+1) + ' / ' + images.length;
+    strip.forEach((t,k)=> t.classList.toggle('active', k===i));
+    // centrar mini activa
+    const t = strip[i], parent = lbThumbs;
+    parent.scrollTo({ left: t.offsetLeft - parent.clientWidth/2 + t.clientWidth/2, behavior: 'smooth' });
+  }
+  function open(idx=0){ show(idx); lb.classList.add('open'); document.body.style.overflow='hidden'; }
+  function hide(){ lb.classList.remove('open'); document.body.style.overflow=''; }
+  function go(n){ show(i+n); }
+
+  openBtn.addEventListener('click', ()=> open(0));
+  lbPrev.addEventListener('click', ()=> go(-1));
+  lbNext.addEventListener('click', ()=> go(1));
+  lbClose.addEventListener('click', hide);
+  lb.addEventListener('click', e=>{ if(e.target===lb) hide(); });
+  window.addEventListener('keydown', e=>{ if(!lb.classList.contains('open')) return; if(e.key==='Escape') hide(); if(e.key==='ArrowLeft') go(-1); if(e.key==='ArrowRight') go(1); });
+})();
+
+/* ==========================================================
+   2) FONDO DE FRESAS ALEATORIAS (sin choques, sin animación)
+   ========================================================== */
+(function(){
+  const CONTAINER = document.getElementById('bg-random');
+  const IMG_SRC = 'img/fresa.png'; // tu PNG sin fondo
+  const BASE_COUNT = 140;          // densidad escritorio
+  const MOBILE_COUNT = 90;         // densidad móvil
+  const SIZE_MIN = 20;
+  const SIZE_MAX = 88;
+  const MIN_GAP  = 6;              // separación entre fresas
+  const ROT_MIN  = -22, ROT_MAX = 22;
+  const Z_MIN = 1, Z_MAX = 3;
+
+  const ri = (a,b)=> Math.floor(Math.random()*(b-a+1))+a;
+  const rf = (a,b)=> Math.random()*(b-a)+a;
+
+  function pickCount(){
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const area = w*h;
+    const isMobile = w < 700;
+    const base = isMobile ? MOBILE_COUNT : BASE_COUNT;
+    const scale = Math.min(1.5, Math.max(0.8, Math.sqrt(area/(1280*720))));
+    return Math.round(base*scale);
+  }
+
+  function clear(){ while(CONTAINER.firstChild) CONTAINER.removeChild(CONTAINER.firstChild); }
+
+  function generate(){
+    clear();
+    const W = window.innerWidth, H = window.innerHeight;
+    const N_TARGET = pickCount();
+
+    // Rejilla para evitar choques
+    const cellSize = SIZE_MAX;
+    const cols = Math.ceil(W / cellSize), rows = Math.ceil(H / cellSize);
+    const grid = Array.from({length: cols*rows}, ()=>[]);
+    const idxGrid = (x,y)=> (Math.max(0,Math.min(rows-1,Math.floor(y/cellSize)))*cols
+                            + Math.max(0,Math.min(cols-1,Math.floor(x/cellSize))));
+
+    let placed = 0, tries = 0, MAX_TRIES = N_TARGET*60;
+    while (placed < N_TARGET && tries < MAX_TRIES){
+      tries++;
+
+      const w = rf(SIZE_MIN, SIZE_MAX), r = w*0.5;
+      const x = rf(r, W - r), y = rf(r, H - r);
+
+      // verificar celdas vecinas
+      const cx = Math.floor(x/cellSize), cy = Math.floor(y/cellSize);
+      let ok = true;
+      for(let gx=Math.max(0,cx-1); gx<=Math.min(cols-1,cx+1)&&ok; gx++){
+        for(let gy=Math.max(0,cy-1); gy<=Math.min(rows-1,cy+1)&&ok; gy++){
+          for(const p of grid[gy*cols+gx]){
+            const dx=x-p.x, dy=y-p.y;
+            const min=(r+p.r+MIN_GAP);
+            if(dx*dx+dy*dy < min*min){ ok=false; break; }
+          }
+        }
+      }
+      if(!ok) continue;
+
+      const el=document.createElement('img');
+      el.src=IMG_SRC;
+      el.alt='';
+      el.className='bg-strawberry';
+      const rot=rf(ROT_MIN,ROT_MAX);
+      el.style.width=w+'px';
+      el.style.transform=`translate(${x-r}px,${y-r}px) rotate(${rot}deg)`;
+      el.style.zIndex=ri(Z_MIN,Z_MAX);
+      CONTAINER.appendChild(el);
+
+      grid[idxGrid(x,y)].push({x,y,r});
+      placed++;
+    }
+  }
+
+  let t=null;
+  window.addEventListener('resize', ()=>{ clearTimeout(t); t=setTimeout(generate, 150); });
+  window.addEventListener('DOMContentLoaded', generate);
+})();
+
+/* =========================
+   CONFETI ESTÁTICO (SIN ANIMACIÓN)
+   ========================= */
+(function(){
+  const canvas = document.createElement('canvas');
+  canvas.id = 'confettiCanvas';
+  Object.assign(canvas.style, {
+    position:'fixed', inset:'0', pointerEvents:'none', zIndex:'0'
+  });
+  document.body.appendChild(canvas);
+
+  const ctx = canvas.getContext('2d');
+  let W = canvas.width = window.innerWidth;
+  let H = canvas.height = window.innerHeight;
+
+  const colors = ['#ffb7b2','#ffd6a5','#fdffb6','#caffbf','#b5ead7','#c7ceea'];
+  const COUNT = 3000; // cantidad de confeti
+  const pieces = [];
+
+  function spawnPiece(){
+    return {
+      x: Math.random()*W,
+      y: Math.random()*H,
+      r: Math.random()*6+2,
+      c: colors[(Math.random()*colors.length)|0],
+      a: Math.random()*Math.PI*2,
+      shape: Math.random()<0.5 ? 'sq' : 'cr'
+    };
+  }
+
+  // Generar piezas una sola vez
+  for(let i=0;i<COUNT;i++) pieces.push(spawnPiece());
+
+  // Dibujar estático
+  ctx.globalAlpha = 0.90;
+  for(const p of pieces){
+    ctx.save();
+    ctx.translate(p.x,p.y);
+    ctx.rotate(p.a);
+    ctx.fillStyle = p.c;
+    if(p.shape==='sq'){
+      ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r);
+    } else {
+      ctx.beginPath();
+      ctx.arc(0,0,p.r*0.5,0,Math.PI*2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // Ajustar cuando se redimensiona
+  window.addEventListener('resize', ()=>{
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+    ctx.clearRect(0,0,W,H);
+    for(const p of pieces){
+      p.x = Math.random()*W;
+      p.y = Math.random()*H;
+    }
+    for(const p of pieces){
+      ctx.save();
+      ctx.translate(p.x,p.y);
+      ctx.rotate(p.a);
+      ctx.fillStyle = p.c;
+      if(p.shape==='sq'){
+        ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r);
+      } else {
+        ctx.beginPath();
+        ctx.arc(0,0,p.r*0.5,0,Math.PI*2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  });
+})();
+</script>
+
+
+</body>
+</html>
